@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crisis Map</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"/>
+
+    <style>
+        body {
+            margin: 0;
+        }
+        #map {
+            height: 100vh;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;">🚨 Crisis Detection Map</h2>
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+<script>
+    console.log("🚀 JS Loaded");
+
+    // Create map (Chennai)
+    var map = L.map('map').setView([13.0827, 80.2707], 12);
+
+    // Add tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    console.log("🗺 Map initialized");
+
+    // FETCH API
+    fetch("http://127.0.0.1:8000/map-data")
+    .then(res => res.json())
+    .then(data => {
+
+        console.log("📦 API DATA:", data);
+
+        // SAFETY CHECK
+        if (!data.events || data.events.length === 0) {
+            console.log("⚠ No events received, adding test circle");
+
+            // Dummy circle (so you KNOW map works)
+            L.circle([13.0827, 80.2707], {
+                color: "red",
+                fillColor: "red",
+                fillOpacity: 0.5,
+                radius: 500
+            })
+            .addTo(map)
+            .bindPopup("Test Event");
+
+            return;
+        }
+
+        // LOOP EVENTS
+        data.events.forEach(event => {
+
+            console.log("📍 Event:", event);
+
+            let color = event.confidence >= 1 ? "red" : "orange";
+
+            L.circle([event.lat, event.lon], {
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.5,
+                radius: 500
+            })
+            .addTo(map)
+            .bindPopup(
+                "Reports: " + event.reports +
+                "<br>Confidence: " + event.confidence
+            );
+        });
+
+    })
+    .catch(err => {
+        console.error("❌ FETCH ERROR:", err);
+
+        alert("Backend not connected!\nCheck FastAPI server.");
+    });
+</script>
+
+</body>
+</html>
