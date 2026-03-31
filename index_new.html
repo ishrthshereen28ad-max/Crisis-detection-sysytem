@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Crisis Detection System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-white text-center">
+
+<h1 class="text-2xl mt-6 text-red-500 font-bold">
+🚨 Crisis Detection System
+</h1>
+
+<!-- HOME -->
+<div id="home" class="mt-10 space-y-6">
+
+<button onclick="show('report')" 
+class="px-6 py-3 bg-red-600 rounded-xl text-lg">
+🚨 Report Crisis
+</button>
+
+<br>
+
+<button onclick="show('map')" 
+class="px-6 py-3 bg-blue-600 rounded-xl text-lg">
+📍 View Map
+</button>
+
+</div>
+
+<!-- REPORT -->
+<div id="report" class="hidden mt-10">
+
+<input id="lat" placeholder="Latitude" class="p-2 bg-gray-700 rounded"><br><br>
+<input id="lon" placeholder="Longitude" class="p-2 bg-gray-700 rounded"><br><br>
+
+<textarea id="text" placeholder="Describe crisis..." 
+class="p-2 bg-gray-700 rounded w-60"></textarea><br><br>
+
+<button onclick="getLocation()" 
+class="px-4 py-2 bg-blue-600 rounded">
+📍 Use Location
+</button><br><br>
+
+<button onclick="sendReport()" 
+class="px-4 py-2 bg-green-600 rounded">
+Send Report
+</button>
+
+<p id="result" class="mt-4 text-xl"></p>
+
+</div>
+
+<!-- MAP -->
+<div id="map" class="hidden mt-10">
+
+<iframe src="http://127.0.0.1:5501" width="90%" height="500"></iframe>
+
+</div>
+
+<script>
+
+function show(section){
+document.getElementById("home").classList.add("hidden");
+document.getElementById("report").classList.add("hidden");
+document.getElementById("map").classList.add("hidden");
+
+document.getElementById(section).classList.remove("hidden");
+}
+
+// GPS
+function getLocation(){
+navigator.geolocation.getCurrentPosition(pos=>{
+document.getElementById("lat").value = pos.coords.latitude;
+document.getElementById("lon").value = pos.coords.longitude;
+});
+}
+
+// SEND TO BACKEND
+async function sendReport(){
+
+let lat = document.getElementById("lat").value;
+let lon = document.getElementById("lon").value;
+let text = document.getElementById("text").value;
+
+let result = document.getElementById("result");
+
+if(!lat || !lon || !text){
+result.innerText = "⚠ Fill all fields";
+return;
+}
+
+let res = await fetch("http://127.0.0.1:8000/report", {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+lat: parseFloat(lat),
+lon: parseFloat(lon),
+text: text
+})
+});
+
+let data = await res.json();
+
+result.innerText = "Status: " + data.status + " | Type: " + data.type;
+
+}
+
+</script>
+
+</body>
+</html>

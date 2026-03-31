@@ -38,16 +38,10 @@ def generate_noise(num_reports):
 
 # Combine everything
 def generate_dataset():
-    return [
-        {"lat": 13.0827, "lon": 80.2707, "text": "Explosion", "timestamp": datetime.utcnow()},
-        {"lat": 13.0830, "lon": 80.2710, "text": "Smoke", "timestamp": datetime.utcnow()},
-        {"lat": 13.0825, "lon": 80.2705, "text": "Blast", "timestamp": datetime.utcnow()},
-        {"lat": 13.0832, "lon": 80.2712, "text": "Fire", "timestamp": datetime.utcnow()},
-        {"lat": 13.0829, "lon": 80.2709, "text": "Impact", "timestamp": datetime.utcnow()},
-    ]
+    reports = []
 
     # Cluster 1 (event)
- reports += generate_cluster(13.0827, 80.2707, 10)
+    reports += generate_cluster(13.0827, 80.2707, 10)
 
     # Cluster 2 (event)
     reports += generate_cluster(13.05, 80.25, 8)

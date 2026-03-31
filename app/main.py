@@ -80,6 +80,13 @@ def get_reports_from_db():
 def get_map_data():
     reports = get_reports_from_db()
 
+    # 🔴 FIX: handle empty case
+    if not reports:
+        return {
+            "events": [],
+            "total_reports": 0
+        }
+
     labels = run_dbscan(reports)
     events = create_events(reports, labels)
 
